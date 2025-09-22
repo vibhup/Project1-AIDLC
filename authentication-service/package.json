@@ -1,0 +1,30 @@
+{
+  "name": "authentication-service",
+  "version": "1.0.0",
+  "description": "Voice AI Support Bot - Authentication Service",
+  "main": "src/handlers/auth.js",
+  "scripts": {
+    "test": "jest",
+    "lint": "eslint src/",
+    "deploy": "aws cloudformation deploy --template-file infrastructure/template.yaml --stack-name auth-service"
+  },
+  "dependencies": {
+    "aws-sdk": "^2.1000.0",
+    "bcrypt": "^5.1.1",
+    "joi": "^17.4.0",
+    "jsonwebtoken": "^8.5.1",
+    "uuid": "^8.3.2"
+  },
+  "devDependencies": {
+    "eslint": "^8.0.0",
+    "jest": "^27.0.0"
+  },
+  "keywords": [
+    "authentication",
+    "aws",
+    "lambda",
+    "cognito"
+  ],
+  "author": "Voice AI Support Bot Team",
+  "license": "MIT"
+}
