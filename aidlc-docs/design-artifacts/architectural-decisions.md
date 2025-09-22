@@ -1,10 +1,10 @@
 # Architectural Decisions - Voice AI Support Bot
 
-## Architecture Decision: MONOLITH
+## Architecture Decision: MICROSERVICES
 
 **Decision Date**: 2025-01-28  
-**Decision Status**: Approved  
-**Architecture Chosen**: Monolith Application
+**Decision Status**: Revised to Microservices  
+**Architecture Chosen**: Docker-based Microservices Architecture
 
 ## Decision Rationale
 
