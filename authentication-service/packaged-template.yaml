@@ -1,0 +1,133 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Authentication Service Infrastructure
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+    - dev
+    - prod
+Globals:
+  Function:
+    Runtime: nodejs18.x
+    Timeout: 30
+    MemorySize: 256
+    Environment:
+      Variables:
+        ENVIRONMENT:
+          Ref: Environment
+Resources:
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName:
+        Fn::Sub: ${Environment}-auth-user-pool
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireUppercase: true
+          RequireLowercase: true
+      AutoVerifiedAttributes:
+      - email
+      UsernameAttributes:
+      - email
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId:
+        Ref: UserPool
+      ClientName:
+        Fn::Sub: ${Environment}-auth-client
+      GenerateSecret: false
+      ExplicitAuthFlows:
+      - ADMIN_NO_SRP_AUTH
+      - USER_PASSWORD_AUTH
+  AuthApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName:
+        Ref: Environment
+      Cors:
+        AllowMethods: "'GET,POST,OPTIONS'"
+        AllowHeaders: "'Content-Type,Authorization'"
+        AllowOrigin: "'*'"
+  RegisterFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName:
+        Fn::Sub: ${Environment}-auth-register
+      CodeUri: s3://auth-service-deployment-681007183786/93baf2c56ba971a914e39862dc4dff3f
+      Handler: src/handlers/simple-auth.register
+      Events:
+        RegisterApi:
+          Type: Api
+          Properties:
+            RestApiId:
+              Ref: AuthApi
+            Path: /auth/register
+            Method: POST
+  LoginFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName:
+        Fn::Sub: ${Environment}-auth-login
+      CodeUri: s3://auth-service-deployment-681007183786/93baf2c56ba971a914e39862dc4dff3f
+      Handler: src/handlers/simple-auth.login
+      Events:
+        LoginApi:
+          Type: Api
+          Properties:
+            RestApiId:
+              Ref: AuthApi
+            Path: /auth/login
+            Method: POST
+  LogoutFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName:
+        Fn::Sub: ${Environment}-auth-logout
+      CodeUri: s3://auth-service-deployment-681007183786/93baf2c56ba971a914e39862dc4dff3f
+      Handler: src/handlers/simple-auth.logout
+      Events:
+        LogoutApi:
+          Type: Api
+          Properties:
+            RestApiId:
+              Ref: AuthApi
+            Path: /auth/logout
+            Method: POST
+  ValidateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName:
+        Fn::Sub: ${Environment}-auth-validate
+      CodeUri: s3://auth-service-deployment-681007183786/93baf2c56ba971a914e39862dc4dff3f
+      Handler: src/handlers/simple-auth.validate
+      Events:
+        ValidateApi:
+          Type: Api
+          Properties:
+            RestApiId:
+              Ref: AuthApi
+            Path: /auth/validate
+            Method: GET
+Outputs:
+  ApiGatewayUrl:
+    Description: API Gateway URL
+    Value:
+      Fn::Sub: https://${AuthApi}.execute-api.${AWS::Region}.amazonaws.com/${Environment}
+  UserPoolId:
+    Description: Cognito User Pool ID
+    Value:
+      Ref: UserPool
+    Export:
+      Name:
+        Fn::Sub: ${Environment}-UserPoolId
+  UserPoolClientId:
+    Description: Cognito User Pool Client ID
+    Value:
+      Ref: UserPoolClient
+    Export:
+      Name:
+        Fn::Sub: ${Environment}-UserPoolClientId

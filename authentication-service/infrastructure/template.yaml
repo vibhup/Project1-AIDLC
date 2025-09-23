@@ -62,8 +62,12 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub "${Environment}-auth-register"
-      CodeUri: s3://auth-service-deployment-681007183786/auth-service-code.zip
-      Handler: handlers/auth.register
+      CodeUri: ../
+      Handler: src/handlers/auth.register
+      Environment:
+        Variables:
+          USER_POOL_ID: !Ref UserPool
+          USER_POOL_CLIENT_ID: !Ref UserPoolClient
       Events:
         RegisterApi:
           Type: Api
@@ -71,13 +75,23 @@ Resources:
             RestApiId: !Ref AuthApi
             Path: /auth/register
             Method: POST
+        RegisterOptions:
+          Type: Api
+          Properties:
+            RestApiId: !Ref AuthApi
+            Path: /auth/register
+            Method: OPTIONS
 
   LoginFunction:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub "${Environment}-auth-login"
-      CodeUri: s3://auth-service-deployment-681007183786/auth-service-code.zip
-      Handler: handlers/auth.login
+      CodeUri: ../
+      Handler: src/handlers/auth.login
+      Environment:
+        Variables:
+          USER_POOL_ID: !Ref UserPool
+          USER_POOL_CLIENT_ID: !Ref UserPoolClient
       Events:
         LoginApi:
           Type: Api
@@ -85,27 +99,39 @@ Resources:
             RestApiId: !Ref AuthApi
             Path: /auth/login
             Method: POST
+        LoginOptions:
+          Type: Api
+          Properties:
+            RestApiId: !Ref AuthApi
+            Path: /auth/login
+            Method: OPTIONS
 
   LogoutFunction:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub "${Environment}-auth-logout"
-      CodeUri: s3://auth-service-deployment-681007183786/auth-service-code.zip
-      Handler: handlers/auth.logout
+      CodeUri: ../
+      Handler: src/handlers/auth.logout
       Events:
         LogoutApi:
           Type: Api
           Properties:
             RestApiId: !Ref AuthApi
-            Path: /auth/logout
+            Path: /auth/logout/{sessionId}
             Method: POST
+        LogoutOptions:
+          Type: Api
+          Properties:
+            RestApiId: !Ref AuthApi
+            Path: /auth/logout/{sessionId}
+            Method: OPTIONS
 
   ValidateFunction:
     Type: AWS::Serverless::Function
     Properties:
       FunctionName: !Sub "${Environment}-auth-validate"
-      CodeUri: s3://auth-service-deployment-681007183786/auth-service-code.zip
-      Handler: handlers/auth.validate
+      CodeUri: ../
+      Handler: src/handlers/auth.validate
       Events:
         ValidateApi:
           Type: Api
@@ -113,6 +139,32 @@ Resources:
             RestApiId: !Ref AuthApi
             Path: /auth/validate
             Method: GET
+        ValidateOptions:
+          Type: Api
+          Properties:
+            RestApiId: !Ref AuthApi
+            Path: /auth/validate
+            Method: OPTIONS
+
+  RefreshFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${Environment}-auth-refresh"
+      CodeUri: ../
+      Handler: src/handlers/auth.refresh
+      Events:
+        RefreshApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref AuthApi
+            Path: /auth/refresh
+            Method: POST
+        RefreshOptions:
+          Type: Api
+          Properties:
+            RestApiId: !Ref AuthApi
+            Path: /auth/refresh
+            Method: OPTIONS
 
 Outputs:
   ApiGatewayUrl:
